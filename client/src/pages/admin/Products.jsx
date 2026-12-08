@@ -42,9 +42,18 @@ const Products = () => {
 
       const data = await getAllProducts();
 
-      setProducts(data);
+      // Always store an array in products state
+      const productList = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.products)
+          ? data.products
+          : [];
+
+      setProducts(productList);
     } catch (error) {
-      console.error(error);
+      console.error("Error fetching products:", error);
+      toast.error("Failed to load products");
+      setProducts([]);
     } finally {
       setLoading(false);
     }

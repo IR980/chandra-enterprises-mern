@@ -2,32 +2,44 @@ import { useMemo, useState } from "react";
 
 const ProductTable = ({ products = [], loading, onEdit, onDelete }) => {
   const [search, setSearch] = useState("");
-  const [bananaType, setBananaType] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // Categories from bananaType
-  const bananaTypes = [
-    "All",
-    ...new Set(products.map((item) => item.bananaType).filter(Boolean)),
-  ];
+  // Safety check: products must always be an array
+  const safeProducts = Array.isArray(products) ? products : [];
 
-  // Search + Filter
+  // Get category/type name for each product
+  const getProductCategory = (product) => {
+    return (
+      product.category?.name ||
+      product.categoryName ||
+      product.bananaType ||
+      "Other"
+    );
+  };
+
+  // Dynamic category list
+  const categories = ["All", ...new Set(safeProducts.map(getProductCategory))];
+
+  // Search and category filtering
   const filteredProducts = useMemo(() => {
-    return products.filter((item) => {
+    return safeProducts.filter((item) => {
+      const searchText = search.toLowerCase();
+
       const matchesSearch =
-        item.name?.toLowerCase().includes(search.toLowerCase()) ||
-        item.description?.toLowerCase().includes(search.toLowerCase());
+        item.name?.toLowerCase().includes(searchText) ||
+        item.description?.toLowerCase().includes(searchText);
 
       const matchesCategory =
-        bananaType === "All" || item.bananaType === bananaType;
+        selectedCategory === "All" ||
+        getProductCategory(item) === selectedCategory;
 
       return matchesSearch && matchesCategory;
     });
-  }, [products, search, bananaType]);
+  }, [safeProducts, search, selectedCategory]);
 
   return (
     <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg">
       {/* Header */}
-
       <div className="flex flex-col md:flex-row justify-between gap-4 p-6 border-b border-slate-800">
         <input
           type="text"
@@ -38,36 +50,29 @@ const ProductTable = ({ products = [], loading, onEdit, onDelete }) => {
         />
 
         <select
-          value={bananaType}
-          onChange={(e) => setBananaType(e.target.value)}
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
           className="bg-slate-800 text-white rounded-xl px-4 py-3 border border-slate-700"
         >
-          {bananaTypes.map((type) => (
-            <option key={type} value={type}>
-              {type}
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
             </option>
           ))}
         </select>
       </div>
 
       {/* Table */}
-
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-slate-700">
               <th className="p-4 text-left text-gray-400">Image</th>
-
               <th className="p-4 text-left text-gray-400">Product</th>
-
-              <th className="p-4 text-left text-gray-400">Banana Type</th>
-
+              <th className="p-4 text-left text-gray-400">Category / Type</th>
               <th className="p-4 text-left text-gray-400">Weight</th>
-
               <th className="p-4 text-left text-gray-400">MOQ</th>
-
               <th className="p-4 text-left text-gray-400">Availability</th>
-
               <th className="p-4 text-left text-gray-400">Action</th>
             </tr>
           </thead>
@@ -93,8 +98,12 @@ const ProductTable = ({ products = [], loading, onEdit, onDelete }) => {
                 >
                   <td className="p-4">
                     <img
-                      src={product.image}
-                      alt={product.name}
+                      src={
+                        product.image ||
+                        product.images?.[0]?.url ||
+                        "/placeholder.png"
+                      }
+                      alt={product.name || "Product"}
                       className="w-16 h-16 rounded-xl object-cover border border-slate-700"
                     />
                   </td>
@@ -107,12 +116,14 @@ const ProductTable = ({ products = [], loading, onEdit, onDelete }) => {
                     </p>
                   </td>
 
-                  <td className="p-4 text-gray-300">{product.bananaType}</td>
+                  <td className="p-4 text-gray-300">
+                    {getProductCategory(product)}
+                  </td>
 
-                  <td className="p-4 text-gray-300">{product.weight}</td>
+                  <td className="p-4 text-gray-300">{product.weight || "—"}</td>
 
                   <td className="p-4 text-gray-300">
-                    {product.minimumOrderQuantity}
+                    {product.minimumOrderQuantity ?? "—"}
                   </td>
 
                   <td className="p-4">
@@ -123,13 +134,12 @@ const ProductTable = ({ products = [], loading, onEdit, onDelete }) => {
                           : "bg-red-600 text-white"
                       }`}
                     >
-                      {product.availability}
+                      {product.availability || "Unavailable"}
                     </span>
                   </td>
 
                   <td className="p-4">
                     <div className="flex gap-2">
-
                       <button
                         onClick={() => onEdit(product)}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
@@ -151,7 +161,6 @@ const ProductTable = ({ products = [], loading, onEdit, onDelete }) => {
           </tbody>
         </table>
       </div>
-      
     </div>
   );
 };
