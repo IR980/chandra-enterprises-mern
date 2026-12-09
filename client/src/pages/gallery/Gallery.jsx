@@ -89,7 +89,7 @@ const Gallery = () => {
 
       {/* GALLERY GRID */}
       <section className="pb-24">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+        <div className="max-w-8xl mx-auto px-6 lg:px-10">
           <PhotoProvider>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {filteredImages.map((item, index) => {
@@ -170,7 +170,7 @@ const Gallery = () => {
       </section>
 
       {/* CTA SECTION */}
-      <section className="py-12 bg-gradient-to-br from-green-400 via-green to-green-400">
+      <section className="py-12 bg-purple-800">
         <div className="max-w-5xl mx-auto px-6 text-center">
           <motion.div
             initial={{ opacity: 0, y: 80 }}

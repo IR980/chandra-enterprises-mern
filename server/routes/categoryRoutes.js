@@ -15,8 +15,7 @@ const router = express.Router();
 
 // 1. ADMIN ROUTE
 // Get all categories, including inactive categories
-router.get("/admin/all", protect, getAllCategories); 
-// adminOnly
+router.get("/admin/all", protect, adminOnly, getAllCategories); 
 // 2. PUBLIC ROUTES
 // Get all active categories
 router.get("/", getCategories);
